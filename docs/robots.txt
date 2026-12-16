@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roxix12.github.io/GetUpVocal/sitemap.xml
