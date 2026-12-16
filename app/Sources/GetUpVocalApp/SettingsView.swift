@@ -539,7 +539,7 @@ struct SettingsView: View {
         Form {
             Section {
                 HStack(spacing: 12) {
-                    DropMark(size: 36)
+                    LogoMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("GetUpVocal").font(T.title)
                         Text("Version \(GetUpVocal.version). Open source, model-agnostic.").font(T.callout).foregroundStyle(P.ink2)

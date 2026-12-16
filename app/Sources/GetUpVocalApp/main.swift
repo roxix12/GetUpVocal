@@ -451,25 +451,26 @@ enum AppWindows {
     }
 }
 
-/// Menu-bar icon: template outline, with an orange dot during tasks or microphone capture.
+/// Menu-bar icon: the logo's "G" with voice bars as a template image, with the logo's orange dot
+/// during tasks or microphone capture.
 enum StatusIcon {
     static func image(running: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: true) { _ in
-            let k: CGFloat = 14 / 28
-            let p = NSBezierPath()
-            func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: 2 + x * k, y: 2 + y * k) }
-            p.move(to: pt(3, 3))
-            p.line(to: pt(18.43, 7.34))
-            p.appendArc(withCenter: pt(16, 16), radius: 9 * k, startAngle: atan2(7.34 - 16, 18.43 - 16) * 180 / .pi,
-                        endAngle: atan2(18.43 - 16, 7.34 - 16) * 180 / .pi, clockwise: false)
-            p.close()
-            p.lineWidth = 1.4
-            NSColor.black.setStroke()
-            p.stroke()
+            guard let cg = NSGraphicsContext.current?.cgContext else { return false }
+            // The mark spans about x 230...830, y 230...830 in logo units (dot included).
+            let k: CGFloat = 17 / 600
+            cg.translateBy(x: 0.5, y: 0.5)
+            cg.scaleBy(x: k, y: k)
+            cg.translateBy(x: -230, y: -230)
+            cg.addPath(LogoGeometry.mark())
+            // Not a template while running, so draw in the menu bar's own text color.
+            cg.setFillColor(running ? NSColor.labelColor.cgColor : NSColor.black.cgColor)
+            cg.fillPath()
             if running {
-                NSColor(srgbRed: 1, green: 0.384, blue: 0.2, alpha: 1).setFill()
-                NSBezierPath(ovalIn: NSRect(x: 13, y: 13, width: 4, height: 4)).fill()
+                let d = LogoGeometry.dot, r: CGFloat = 70
+                cg.setFillColor(NSColor(srgbRed: 0.949, green: 0.416, blue: 0.133, alpha: 1).cgColor)
+                cg.fillEllipse(in: CGRect(x: d.x - r, y: d.y - r, width: 2 * r, height: 2 * r))
             }
             return true
         }

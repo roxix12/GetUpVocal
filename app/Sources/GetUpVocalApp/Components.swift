@@ -5,14 +5,56 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// The Drop as a brand mark.
-struct DropMark: View {
+/// The GetUpVocal logo's shapes, in the 1024-unit space of app/Resources/AppIcon.svg.
+enum LogoGeometry {
+    /// The tile behind the mark.
+    static let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
+    static let tileRadius: CGFloat = 190
+    /// The orange dot.
+    static let dot = CGPoint(x: 780, y: 752)
+    static let dotRadius: CGFloat = 48
+
+    /// The "G" (a thick round-capped stroke) and the three voice bars, as one fillable path.
+    static func mark() -> CGPath {
+        let center = CGPoint(x: 505, y: 505)
+        let line = CGMutablePath()
+        // The long way round, from the top-right opening to the crossbar.
+        line.addArc(center: center, radius: 215, startAngle: atan2(395 - 505, 690 - 505),
+                    endAngle: atan2(560 - 505, 712 - 505), clockwise: true)
+        line.addLine(to: CGPoint(x: 600, y: 560))
+        let g = line.copy(strokingWithWidth: 118, lineCap: .round, lineJoin: .round, miterLimit: 10)
+        let all = CGMutablePath()
+        all.addPath(g)
+        for bar in [CGRect(x: 384, y: 458, width: 36, height: 96),
+                    CGRect(x: 438, y: 412, width: 36, height: 188),
+                    CGRect(x: 492, y: 446, width: 36, height: 120)] {
+            all.addRoundedRect(in: bar, cornerWidth: 18, cornerHeight: 18)
+        }
+        return all
+    }
+}
+
+/// The GetUpVocal logo as a brand mark: the dark tile, the "G" with voice bars, and the orange dot.
+struct LogoMark: View {
     var size: CGFloat = 16
     var body: some View {
-        DropShape().fill(Theme.Gradient.body(for: .idle))
-            .overlay(DropShape().stroke(.white.opacity(0.9), lineWidth: 1))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+        Canvas { ctx, sz in
+            let k = sz.width / LogoGeometry.tile.width
+            ctx.scaleBy(x: k, y: k)
+            ctx.translateBy(x: -LogoGeometry.tile.minX, y: -LogoGeometry.tile.minY)
+            let tile = Path(roundedRect: LogoGeometry.tile, cornerRadius: LogoGeometry.tileRadius, style: .continuous)
+            ctx.fill(tile, with: .linearGradient(
+                Gradient(stops: [.init(color: Color(red: 0.173, green: 0.141, blue: 0.125), location: 0),
+                                 .init(color: Color(red: 0.102, green: 0.075, blue: 0.063), location: 0.6),
+                                 .init(color: Color(red: 0.180, green: 0.090, blue: 0.047), location: 1)]),
+                startPoint: CGPoint(x: 0, y: 100), endPoint: CGPoint(x: 0, y: 924)))
+            ctx.fill(Path(LogoGeometry.mark()), with: .color(Color(red: 0.965, green: 0.945, blue: 0.918)))
+            let d = LogoGeometry.dot, r = LogoGeometry.dotRadius
+            ctx.fill(Path(ellipseIn: CGRect(x: d.x - r, y: d.y - r, width: 2 * r, height: 2 * r)),
+                     with: .color(Color(red: 0.949, green: 0.416, blue: 0.133)))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
