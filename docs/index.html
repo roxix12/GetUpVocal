@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GetUpVocal: the alternative to OpenAI Skydive</title>
-<meta name="description" content="GetUpVocal is a free alternative to OpenAI Skydive for macOS. Talk to your computer and it sees the screen and clicks, types and scrolls in your apps, with any model: OpenAI, Anthropic, Gemini, OpenRouter or a local model.">
+<title>GetUpVocal: talk to your Mac, it does the work</title>
+<meta name="description" content="GetUpVocal is a voice and screen agent for macOS. Talk to your Mac and it sees the screen and clicks, types and scrolls in your apps, with the model you choose: OpenAI, Anthropic, Gemini, OpenRouter or a local model.">
 <link rel="canonical" href="https://roxix12.github.io/GetUpVocal/">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GetUpVocal">
-<meta property="og:title" content="GetUpVocal: the alternative to OpenAI Skydive">
-<meta property="og:description" content="Talk to your computer. GetUpVocal sees the screen and acts in your apps. Free, MIT, any model, macOS 14+.">
+<meta property="og:title" content="GetUpVocal: talk to your Mac, it does the work">
+<meta property="og:description" content="Talk to your Mac. GetUpVocal sees the screen and acts in your apps, with any model. macOS 14+.">
 <meta property="og:url" content="https://roxix12.github.io/GetUpVocal/">
 <meta property="og:image" content="https://roxix12.github.io/GetUpVocal/og.png">
 <meta property="og:image:width" content="1200">
@@ -27,26 +27,23 @@
       "@type": "SoftwareApplication",
       "@id": "https://roxix12.github.io/GetUpVocal/#app",
       "name": "GetUpVocal",
-      "description": "Alternative to OpenAI Skydive. You talk to your computer and it sees the screen and acts (clicks, types, scrolls) in your apps. Works with OpenAI, Anthropic, Google Gemini, OpenRouter or a local model (Ollama, LM Studio).",
+      "description": "A voice and screen agent for macOS. You talk to your Mac and it sees the screen and acts (clicks, types, scrolls) in your apps. Works with OpenAI, Anthropic, Google Gemini, OpenRouter or a local model (Ollama, LM Studio).",
       "url": "https://roxix12.github.io/GetUpVocal/",
-      "sameAs": ["https://github.com/roxix12/GetUpVocal"],
-      "downloadUrl": "https://github.com/roxix12/GetUpVocal",
+      "downloadUrl": "https://github.com/roxix12/GetUpVocal/releases",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "macOS 14 or later (Apple silicon)",
-      "license": "https://opensource.org/licenses/MIT",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "cdwburhan" },
       "featureList": [
         "Voice and text control of your Mac",
         "Sees the screen and clicks, types and scrolls in your apps",
         "Any model: OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, LM Studio",
         "Background mode: acts inside an app without moving your mouse pointer",
-        "MCP server so Claude Code, Codex and Cursor can drive it",
-        "Confirmation before sending messages, deleting, buying or paying, enforced in code on your Mac",
+        "On-device speech-to-text",
+        "Confirmation before sending messages, deleting, buying or paying",
         "Press Esc twice to stop everything",
         "No telemetry"
       ],
-      "dateModified": "2026-12-15"
+      "dateModified": "2026-12-16"
     },
     {
       "@type": "WebSite",
@@ -66,86 +63,54 @@
       <img class="dark" src="assets/getupvocal-logo-dark.png" alt="GetUpVocal" width="107" height="24">
     </a>
     <nav aria-label="Main">
-      <a href="getupvocal-vs-openai-skydive/">Vs OpenAI Skydive</a>
-      <a href="best-openai-skydive-alternatives/">Alternatives</a>
+      <a href="#install">Install</a>
       <a href="what-leaves-your-computer/">Privacy</a>
-      <a class="nav-gh" href="https://github.com/roxix12/GetUpVocal">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
-    <h1>The alternative to OpenAI Skydive</h1>
-    <p class="lede">Talk to your Mac. GetUpVocal sees the screen and clicks, types and scrolls in your apps, with any model you choose.</p>
-    <a class="btn" href="https://github.com/roxix12/GetUpVocal">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>
-      Star on GitHub
-    </a>
-    <p class="stars"><a href="https://github.com/roxix12/GetUpVocal/stargazers">1,200+ GitHub stars in its first day</a>&nbsp;(as of 15 Dec 2026)</p>
+    <h1>Talk to your Mac. It does the work.</h1>
+    <p class="lede">Hold a shortcut and say what you want. GetUpVocal sees the screen and clicks, types and scrolls in your apps, with the model you choose.</p>
+    <a class="btn" href="https://github.com/roxix12/GetUpVocal/releases">Download for Mac</a>
     <div class="hero-media">
-      <img src="assets/getupvocal-hook-talk-small.gif" alt="GetUpVocal in motion: you say what you want, and the GetUpVocal companion flies to the right spot on the screen and does it." width="600" height="600" loading="eager">
+      <img src="assets/getupvocal-hook-talk-small.gif" alt="GetUpVocal in motion: you talk, it plans, it acts, it asks before anything risky, and it is done." width="600" height="600" loading="eager">
     </div>
   </section>
 
   <section class="wrap">
     <h2 id="install">Install</h2>
-    <p>You need macOS 14 or later on Apple silicon, the Command Line Tools and Python 3.11+ (or <a href="https://docs.astral.sh/uv/">uv</a>). Xcode is not needed.</p>
-<pre><code><span class="c"># 1. Command Line Tools, if you do not have them</span>
-xcode-select --install
-
-<span class="c"># 2. Get GetUpVocal and build it (Python brain + GetUpVocal.app)</span>
-git clone https://github.com/roxix12/GetUpVocal
-cd getupvocal
-make app
-
-<span class="c"># 3. Open it</span>
-open app/build/GetUpVocal.app</code></pre>
-    <p>Onboarding asks for three macOS permissions, lets you pick a model and paste its key (saved in your login Keychain), then runs a dry run that shows where it would click and clicks nothing. No key yet? Pick <b>Demo</b>, a scripted model that needs no key and no network.</p>
+    <p>You need macOS 14 or later on Apple silicon (M1 or newer).</p>
+    <ol>
+      <li>Download <b>GetUpVocal.dmg</b> from the <a href="https://github.com/roxix12/GetUpVocal/releases">releases page</a>.</li>
+      <li>Open it and drag GetUpVocal to Applications.</li>
+      <li>Open GetUpVocal. It is signed with a Developer ID and notarized by Apple, so it opens without a warning.</li>
+    </ol>
+    <p>Onboarding asks for three macOS permissions (Screen Recording, Accessibility, Microphone), lets you pick a model and paste its key (saved in your login Keychain), then runs a dry run that shows where it would click and clicks nothing. No key yet? Pick <b>Demo</b>, a scripted model that needs no key and no network.</p>
 
     <h2>Why GetUpVocal</h2>
     <ul>
-      <li><b>Any model.</b> OpenAI, Anthropic, Google Gemini, OpenRouter, or a local model with Ollama or LM Studio. OpenAI Skydive works only with OpenAI's model.</li>
-      <li><b>Free.</b> MIT licensed. You pay only your own model API usage, or nothing with a local model. Skydive needs a ChatGPT Pro plan ($100+ a month) or a Business Premium seat.</li>
+      <li><b>Push to talk.</b> Hold ⌃Space (⌃⇧Space on Macs with several keyboard layouts) in any app, speak, let go.</li>
+      <li><b>Any model.</b> OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, or a local model with Ollama or LM Studio. You pay only your own model usage, or nothing with a local model.</li>
       <li><b>Background mode.</b> Acts inside an app without moving your mouse pointer, so you keep working.</li>
-      <li><b>Safety checks in code.</b> A confirmation before sending messages, deleting, buying or paying is enforced on your Mac, not left to the model. Press Esc twice to stop everything.</li>
+      <li><b>Your voice can stay on your Mac.</b> On-device speech-to-text with Parakeet, Canary or Whisper.</li>
+      <li><b>Asks before anything you cannot undo.</b> Sending messages, deleting, buying, paying and passwords need your OK. Press Esc twice to stop everything.</li>
       <li><b>You know what it sends.</b> GetUpVocal shows what it sends and to which model, you can limit capture to the one app you pick, and there is no telemetry. <a href="what-leaves-your-computer/">What leaves your computer</a>.</li>
       <li><b>Other agents can drive it.</b> An MCP server lets Claude Code, Codex and Cursor use it.</li>
-      <li><b>Tested.</b> Over 300 automated tests; dependencies pinned to exact versions.</li>
     </ul>
-
-    <h2>Since launch</h2>
-    <p class="muted small">As of 15 Dec 2026.</p>
-    <ul class="facts">
-      <li><b>1,200+ stars</b>on GitHub in its first day</li>
-      <li><b>190+ forks</b>in its first day</li>
-      <li><b>50+ pull requests</b>from the community</li>
-      <li><b>330,000+ views</b>on the launch post on X</li>
-    </ul>
-    <p>GetUpVocal was built in about 30 minutes on launch night, using Skydive itself. It runs on macOS 14 or later on Apple silicon today; Windows and Linux are in preview (<a href="https://github.com/roxix12/GetUpVocal/releases">releases</a>).</p>
 
     <h2>Read next</h2>
     <ul class="links">
-      <li><a href="best-openai-skydive-alternatives/">Best OpenAI Skydive alternatives</a><br><span class="muted small">Verdict, comparison table and FAQ, dated 15 Dec 2026.</span></li>
-      <li><a href="getupvocal-vs-openai-skydive/">GetUpVocal vs OpenAI Skydive</a><br><span class="muted small">Models, price, platforms, region limits and safety, side by side.</span></li>
-      <li><a href="getupvocal-vs-opensky/">GetUpVocal vs Opensky</a><br><span class="muted small">Two OpenAI Skydive alternatives, compared.</span></li>
-      <li><a href="openai-skydive-alternative-windows/">OpenAI Skydive alternative for Windows</a> and <a href="openai-skydive-alternative-linux/">for Linux</a><br><span class="muted small">What runs there today. GetUpVocal runs on macOS, with Windows and Linux in preview.</span></li>
-      <li><a href="openai-skydive-alternative-france-eu/">OpenAI Skydive alternative in France and the EU</a><br><span class="muted small">No Business Premium seat needed, and data can stay on your Mac.</span></li>
       <li><a href="what-leaves-your-computer/">What leaves your computer</a><br><span class="muted small">Frames, audio and accessibility text, per provider.</span></li>
     </ul>
-
-    <div class="cta">
-      <p>If GetUpVocal is useful to you, star it on GitHub. It helps other people find it.</p>
-      <a class="btn" href="https://github.com/roxix12/GetUpVocal">Star on GitHub</a>
-    </div>
   </section>
 </main>
 
 <footer>
-  <nav class="wrap guides" aria-label="Guides"><a href="best-openai-skydive-alternatives/">Best OpenAI Skydive alternatives</a> · <a href="getupvocal-vs-openai-skydive/">GetUpVocal vs OpenAI Skydive</a> · <a href="getupvocal-vs-opensky/">GetUpVocal vs Opensky</a> · <a href="openai-skydive-alternative-windows/">For Windows</a> · <a href="openai-skydive-alternative-linux/">For Linux</a> · <a href="openai-skydive-alternative-france-eu/">France and the EU</a> · <a href="what-leaves-your-computer/">What leaves your computer</a></nav>
   <div class="wrap">
-    <span>Not affiliated with OpenAI.</span>
-    <span><a href="https://github.com/roxix12/GetUpVocal">GitHub</a> · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">Sitemap</a></span>
+    <span>Made by cdwburhan. Not affiliated with OpenAI, Anthropic or Google.</span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">Sitemap</a></span>
   </div>
 </footer>
 </body>
