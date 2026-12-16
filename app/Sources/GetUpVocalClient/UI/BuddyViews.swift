@@ -1,22 +1,64 @@
 import SwiftUI
 
-/// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
-/// at (3, 3), which is the hotspot.
+/// Where the logo sits in the companion's 28 pt box: a 25 pt tile from (3, 3).
+enum BuddyLogo {
+    static let origin: CGFloat = 3
+    static let side: CGFloat = 25
+    static let radius: CGFloat = 6
+    static var center: CGPoint { CGPoint(x: origin + side / 2, y: origin + side / 2) }
+    /// Logo units (1024 space) to points in the 28 pt box.
+    static func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        let k = side / LogoGeometry.tile.width
+        return CGPoint(x: origin + (x - LogoGeometry.tile.minX) * k, y: origin + (y - LogoGeometry.tile.minY) * k)
+    }
+    /// The state dot, at the logo's orange dot (nudged clear of the G at this size).
+    static let dot = point(790, 765)
+    static let dotRadius: CGFloat = 2.8
+}
+
+/// The companion's body: the logo's rounded tile with a sharp top-left corner at
+/// (3, 3) in a 28 pt box, which is the hotspot.
 public struct DropShape: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path {
         let k = rect.width / 28
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
+        let a = BuddyLogo.origin, b = BuddyLogo.origin + BuddyLogo.side, r = BuddyLogo.radius
         var path = Path()
-        path.move(to: p(3, 3))
-        path.addLine(to: p(18.43, 7.34))
-        let c = p(16, 16)
-        let a0 = atan2(7.34 - 16, 18.43 - 16)
-        let a1 = atan2(18.43 - 16, 7.34 - 16)
-        path.addArc(center: c, radius: 9 * k, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+        path.move(to: p(a, a))  // the tip
+        path.addLine(to: p(b - r, a))
+        path.addArc(center: p(b - r, a + r), radius: r * k, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        path.addLine(to: p(b, b - r))
+        path.addArc(center: p(b - r, b - r), radius: r * k, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        path.addLine(to: p(a + r, b))
+        path.addArc(center: p(a + r, b - r), radius: r * k, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
         path.closeSubpath()
         return path
     }
+}
+
+/// The logo's "G" with its voice bars, placed on the companion's tile.
+struct BuddyMarkShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let k = rect.width / 28
+        let s = BuddyLogo.side / LogoGeometry.tile.width
+        var t = CGAffineTransform(scaleX: k, y: k)
+            .translatedBy(x: rect.minX / k + BuddyLogo.origin, y: rect.minY / k + BuddyLogo.origin)
+            .scaledBy(x: s, y: s)
+            .translatedBy(x: -LogoGeometry.tile.minX, y: -LogoGeometry.tile.minY)
+        return Path(LogoGeometry.mark().copy(using: &t) ?? CGMutablePath())
+    }
+}
+
+extension Theme.Gradient {
+    /// The logo tile's warm near-black, top to bottom.
+    static let logoTile = LinearGradient(
+        stops: [.init(color: Color(red: 0.173, green: 0.141, blue: 0.125), location: 0),
+                .init(color: Color(red: 0.102, green: 0.075, blue: 0.063), location: 0.6),
+                .init(color: Color(red: 0.180, green: 0.090, blue: 0.047), location: 1)],
+        startPoint: .top, endPoint: .bottom)
+    /// The logo mark's warm white.
+    static let logoMark = Color(red: 0.965, green: 0.945, blue: 0.918)
 }
 
 /// Inner glyph: pause bars, check or "!".
@@ -39,7 +81,7 @@ struct BuddyGlyph: View {
             }
         }
         .foregroundStyle(.white)
-        .position(x: 16, y: 16)
+        .position(BuddyLogo.center)
         .transition(.scale.combined(with: .opacity))
     }
 }
@@ -78,13 +120,13 @@ public struct BuddyView: View {
                     .frame(width: 22, height: 22)
                     .scaleEffect(reduce ? 1.3 : 1 + lv * 0.9)
                     .opacity(reduce ? 0.2 + lv * 0.5 : 0.55)
-                    .position(x: 16, y: 16)
+                    .position(BuddyLogo.center)
                 if !reduce {
                     Circle().stroke(Theme.Palette.canopy, lineWidth: 1.2)
                         .frame(width: 22, height: 22)
                         .scaleEffect(1.3 + lv * 1.3)
                         .opacity(0.22)
-                        .position(x: 16, y: 16)
+                        .position(BuddyLogo.center)
                 }
             }
             if let b = burst, b < 0.6 {
@@ -92,26 +134,29 @@ public struct BuddyView: View {
                     .frame(width: 22, height: 22)
                     .scaleEffect(0.6 + 1.6 * (b / 0.6))
                     .opacity(0.5 * (1 - b / 0.6))
-                    .position(x: 16, y: 16)
+                    .position(BuddyLogo.center)
             }
-            // Two stacked fills so state colour crossfades instead of interpolating gradients.
-            DropShape().fill(Theme.Gradient.body(for: .idle)).opacity(state.usesCanopy ? 1 : 0)
-            DropShape().fill(Theme.Gradient.body(for: state)).opacity(state.usesCanopy ? 0 : 1)
+            // The logo tile; the state shows in the dot and the glow.
+            DropShape().fill(Theme.Gradient.logoTile)
             if state == .thinking {
-                ShimmerBand(time: time).frame(width: 28, height: 28).clipped().mask(DropShape())
+                ShimmerBand(time: time).frame(width: 28, height: 28).clipped().mask(DropShape()).opacity(0.55)
             }
-            Ellipse().fill(.white.opacity(0.35)).frame(width: 9, height: 6)
-                .rotationEffect(.degrees(-45)).position(x: 12.5, y: 12.5)
             if Theme.Accessibility.increaseContrast {
                 DropShape().stroke(Theme.Palette.ink.opacity(0.6), lineWidth: 2.6)
             }
-            DropShape().stroke(.white.opacity(0.95), lineWidth: 1.6)
+            DropShape().stroke(.white.opacity(0.9), lineWidth: 1.2)
+            // The G gives way to the pause bars, "!" or check in those states.
+            BuddyMarkShape().fill(Theme.Gradient.logoMark).opacity(state.showsGlyph ? 0 : 1)
             BuddyGlyph(state: state)
+            Circle().fill(state.dot)
+                .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 0.8))
+                .frame(width: 2 * BuddyLogo.dotRadius, height: 2 * BuddyLogo.dotRadius)
+                .position(BuddyLogo.dot)
         }
         .frame(width: 28, height: 28)
         .compositingGroup()
         .shadow(color: glow.0, radius: glow.1, y: glow.2)
-        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
+        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: BuddyLogo.center.x / 28, y: BuddyLogo.center.y / 28))
         .offset(y: -1.5 * breath)
         .animation(.easeInOut(duration: Theme.Duration.fast), value: state)
         .accessibilityHidden(true)
@@ -120,6 +165,8 @@ public struct BuddyView: View {
 
 extension BuddyState {
     var usesCanopy: Bool { !(self == .waiting || self == .paused || self == .error) }
+    /// States drawn with a glyph (pause bars, "!" or check) in place of the G.
+    var showsGlyph: Bool { self == .waiting || self == .paused || self == .error || self == .done }
 }
 
 /// A light band sweeping across at 115 degrees every 1.1 s.
