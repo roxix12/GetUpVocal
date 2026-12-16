@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install GetUpVocal, the open-source voice and screen agent, in one line:
+# Install GetUpVocal, the voice and screen agent, in one line:
 #
 #   curl -fsSL https://roxix12.github.io/GetUpVocal/install.sh | sh
 #

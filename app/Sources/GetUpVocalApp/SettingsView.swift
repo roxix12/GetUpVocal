@@ -542,7 +542,7 @@ struct SettingsView: View {
                     LogoMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("GetUpVocal").font(T.title)
-                        Text("Version \(GetUpVocal.version). Open source, model-agnostic.").font(T.callout).foregroundStyle(P.ink2)
+                        Text("Version \(GetUpVocal.version). Model-agnostic.").font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
             }
